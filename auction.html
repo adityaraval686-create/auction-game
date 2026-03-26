@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auction Game</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+    }
+
+    input {
+      padding: 8px;
+      margin: 5px;
+      width: 250px;
+    }
+
+    button {
+      padding: 8px;
+      margin: 3px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .bid-buttons {
+      margin: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Auction Game</h1>
+
+<div id="setup">
+  <h3>Enter Players (comma separated)</h3>
+  <input id="playersInput" placeholder="Virat,Rohit,Dhoni..." />
+
+  <h3>Enter Team Owners</h3>
+  <input id="owner1" placeholder="Owner 1 Name" />
+  <input id="owner2" placeholder="Owner 2 Name" />
+
+  <br><br>
+  <button onclick="startAuction()">Start Auction</button>
+</div>
+
+<div id="game" style="display:none;">
+  <h2 id="playerName"></h2>
+  <p>Current Bid: ₹<span id="bid">5</span></p>
+
+  <!-- Owner 1 Buttons -->
+  <div class="bid-buttons">
+    <h3 id="owner1Name"></h3>
+    <button onclick="quickBid('p1',5)">+5</button>
+    <button onclick="quickBid('p1',10)">+10</button>
+    <button onclick="quickBid('p1',20)">+20</button>
+    <button onclick="quickBid('p1',30)">+30</button>
+    <button onclick="quickBid('p1',40)">+40</button>
+    <button onclick="quickBid('p1',50)">+50</button>
+    <button onclick="quickBid('p1',60)">+60</button>
+    <button onclick="quickBid('p1',70)">+70</button>
+    <button onclick="quickBid('p1',80)">+80</button>
+    <button onclick="quickBid('p1',90)">+90</button>
+    <button onclick="quickBid('p1',100)">+100</button>
+  </div>
+
+  <!-- Owner 2 Buttons -->
+  <div class="bid-buttons">
+    <h3 id="owner2Name"></h3>
+    <button onclick="quickBid('p2',5)">+5</button>
+    <button onclick="quickBid('p2',10)">+10</button>
+    <button onclick="quickBid('p2',20)">+20</button>
+    <button onclick="quickBid('p2',30)">+30</button>
+    <button onclick="quickBid('p2',40)">+40</button>
+    <button onclick="quickBid('p2',50)">+50</button>
+    <button onclick="quickBid('p2',60)">+60</button>
+    <button onclick="quickBid('p2',70)">+70</button>
+    <button onclick="quickBid('p2',80)">+80</button>
+    <button onclick="quickBid('p2',90)">+90</button>
+    <button onclick="quickBid('p2',100)">+100</button>
+  </div>
+
+  <p id="p1Budget"></p>
+  <p id="p2Budget"></p>
+
+  <button onclick="sellPlayer()">Sell Player</button>
+</div>
+
+<script>
+let players = [];
+let currentIndex = 0;
+
+let bidAmount = 5;
+let highestBidder = null;
+
+let p1Budget = 1000;
+let p2Budget = 1000;
+
+let owner1Name = "";
+let owner2Name = "";
+
+function startAuction() {
+  let input = document.getElementById("playersInput").value.trim();
+
+  if (input === "") {
+    alert("Enter player names!");
+    return;
+  }
+
+  players = input.split(",");
+
+  owner1Name = document.getElementById("owner1").value.trim();
+  owner2Name = document.getElementById("owner2").value.trim();
+
+  if (owner1Name === "" || owner2Name === "") {
+    alert("Enter owner names!");
+    return;
+  }
+
+  document.getElementById("setup").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  document.getElementById("owner1Name").innerText = owner1Name;
+  document.getElementById("owner2Name").innerText = owner2Name;
+
+  updateGame();
+}
+
+function updateGame() {
+  if (currentIndex >= players.length) {
+    alert("Auction Finished!");
+    return;
+  }
+
+  document.getElementById("playerName").innerText =
+    players[currentIndex].trim();
+
+  document.getElementById("bid").innerText = bidAmount;
+
+  document.getElementById("p1Budget").innerText =
+    owner1Name + " Budget: ₹" + p1Budget;
+
+  document.getElementById("p2Budget").innerText =
+    owner2Name + " Budget: ₹" + p2Budget;
+}
+
+function quickBid(player, amount) {
+  if (player === "p1" && p1Budget >= bidAmount + amount) {
+    bidAmount += amount;
+    highestBidder = "p1";
+  } 
+  else if (player === "p2" && p2Budget >= bidAmount + amount) {
+    bidAmount += amount;
+    highestBidder = "p2";
+  }
+
+  document.getElementById("bid").innerText = bidAmount;
+}
+
+function sellPlayer() {
+  if (!highestBidder) {
+    alert("No bids placed!");
+    return;
+  }
+
+  if (highestBidder === "p1") {
+    p1Budget -= bidAmount;
+    alert(owner1Name + " bought " + players[currentIndex] + " for ₹" + bidAmount);
+  } else {
+    p2Budget -= bidAmount;
+    alert(owner2Name + " bought " + players[currentIndex] + " for ₹" + bidAmount);
+  }
+
+  currentIndex++;
+  bidAmount = 5;
+  highestBidder = null;
+
+  updateGame();
+}
+</script>
+
+</body>
+</html>
